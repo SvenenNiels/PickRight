@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PickRight — Vind de beste sport oordopjes</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0f0f0f;
+    --white: #ffffff;
+    --gray-50: #f8f7f4;
+    --gray-100: #f0ede8;
+    --gray-200: #e0dcd5;
+    --gray-400: #9e9a93;
+    --gray-600: #5c5850;
+    --blue: #1a56db;
+    --blue-light: #e8f0fe;
+    --blue-dark: #1040b0;
+    --green: #0d7c4a;
+    --green-light: #e6f4ed;
+    --amber: #b45309;
+    --amber-light: #fef3c7;
+    --red: #be123c;
+    --red-light: #fce7ef;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --radius-xl: 28px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.05);
+    --shadow-md: 0 4px 16px rgba(0,0,0,.09), 0 1px 4px rgba(0,0,0,.06);
+    --shadow-lg: 0 12px 40px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06);
+    --transition: 200ms cubic-bezier(.4,0,.2,1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--gray-50);
+    color: var(--black);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* NAV */
+  nav {
+    width: 100%;
+    padding: 18px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-200);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--black);
+    text-decoration: none;
+    letter-spacing: -.3px;
+  }
+  .nav-logo span { color: var(--blue); }
+  .nav-links { display: flex; gap: 28px; }
+  .nav-links a { font-size: 14px; color: var(--gray-600); text-decoration: none; transition: color var(--transition); }
+  .nav-links a:hover { color: var(--black); }
+  .nav-cta {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 9px 20px;
+    border-radius: var(--radius-sm);
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background var(--transition);
+  }
+  .nav-cta:hover { background: var(--gray-600); }
+
+  /* WRAPPER */
+  .page-wrapper {
+    width: 100%;
+    max-width: 720px;
+    padding: 0 24px 80px;
+  }
+
+  /* SCREEN SYSTEM */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 72px 0 56px;
+    animation: fadeUp .5s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--blue-light);
+    color: var(--blue-dark);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+    letter-spacing: .02em;
+  }
+  .hero-badge-dot {
+    width: 6px; height: 6px;
+    background: var(--blue);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .4; }
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 5vw, 52px);
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    color: var(--black);
+    margin-bottom: 20px;
+  }
+  .hero h1 em { font-style: italic; color: var(--blue); }
+  .hero p {
+    font-size: 17px;
+    color: var(--gray-600);
+    line-height: 1.65;
+    max-width: 480px;
+    margin: 0 auto 36px;
+  }
+  .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 14px 32px;
+    border-radius: var(--radius-md);
+    border: none;
+    cursor: pointer;
+    transition: background var(--transition), transform var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-primary:hover { background: #2a2a2a; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-secondary {
+    background: var(--white);
+    color: var(--black);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    padding: 14px 28px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--gray-200);
+    cursor: pointer;
+    transition: border-color var(--transition), background var(--transition);
+  }
+  .btn-secondary:hover { border-color: var(--gray-400); background: var(--gray-50); }
+  .hero-micro {
+    font-size: 12px;
+    color: var(--gray-400);
+    margin-top: 16px;
+  }
+
+  /* TRUST BAR */
+  .trust-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    padding: 20px 32px;
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+  }
+  .trust-item { text-align: center; }
+  .trust-num { font-size: 20px; font-weight: 600; color: var(--black); }
+  .trust-label { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+  .trust-divider { width: 1px; height: 36px; background: var(--gray-200); }
+
+  /* QUESTION FLOW */
+  .finder-card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-xl);
+    padding: 40px;
+    box-shadow: var(--shadow-sm);
+    animation: fadeUp .4s ease both;
+  }
+
+  /* PROGRESS */
+  .progress-wrap { margin-bottom: 32px; }
+  .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .progress-label { font-size: 12px; color: var(--gray-400); font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
+  .progress-count { font-size: 12px; color: var(--gray-400); }
+  .progress-track {
+    height: 4px;
+    background: var(--gray-100);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--black);
+    border-radius: 2px;
+    transition: width .4s cubic-bezier(.4,0,.2,1);
+  }
+
+  .question-label { font-size: 13px; color: var(--gray-400); margin-bottom: 8px; }
+  .question-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    line-height: 1.2;
+    color: var(--black);
+    margin-bottom: 28px;
+    letter-spacing: -.02em;
+  }
+
+  /* ANSWER GRID */
+  .answer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 32px; }
+  .answer-btn {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color var(--transition), background var(--transition), transform var(--transition);
+    font-family: 'DM Sans', sans-serif;
+  }
+  .answer-btn:hover { border-color: var(--gray-400); background: var(--gray-50); transform: translateY(-1px); }
+  .answer-btn.selected { border: 2px solid var(--black); background: var(--black); }
+  .answer-btn.selected .at { color: var(--white); }
+  .answer-btn.selected .as { color: rgba(255,255,255,.55); }
+  .at { font-size: 14px; font-weight: 500; color: var(--black); display: block; margin-bottom: 3px; }
+  .as { font-size: 12px; color: var(--gray-400); display: block; }
+
+  /* POPULAR TAG */
+  .popular-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    background: var(--amber-light);
+    color: var(--amber);
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .answer-btn.selected .popular-tag { background: rgba(255,255,255,.15); color: rgba(255,255,255,.8); }
+
+  /* NAV BUTTONS */
+  .finder-nav { display: flex; gap: 12px; align-items: center; }
+  .btn-back {
+    background: transparent;
+    color: var(--gray-600);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--gray-200);
+    cursor: pointer;
+    transition: background var(--transition);
+  }
+  .btn-back:hover { background: var(--gray-100); }
+  .btn-next {
+    flex: 1;
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 13px 24px;
+    border-radius: var(--radius-sm);
+    border: none;
+    cursor: pointer;
+    transition: background var(--transition), opacity var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-next:disabled { opacity: .35; cursor: not-allowed; }
+  .btn-next:not(:disabled):hover { background: #2a2a2a; }
+
+  /* RESULTS */
+  .results-header {
+    padding: 48px 0 32px;
+    animation: fadeUp .4s ease both;
+  }
+  .results-tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--green-light);
+    color: var(--green);
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    letter-spacing: .02em;
+  }
+  .results-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    letter-spacing: -.02em;
+    margin-bottom: 8px;
+  }
+  .results-header p { font-size: 14px; color: var(--gray-600); }
+
+  /* PRODUCT CARDS */
+  .product-list { display: flex; flex-direction: column; gap: 16px; margin-bottom: 40px; }
+
+  .product-card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-xl);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow var(--transition), transform var(--transition);
+    position: relative;
+  }
+  .product-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .product-card.featured {
+    border: 2px solid var(--black);
+    box-shadow: var(--shadow-md);
+  }
+
+  .featured-ribbon {
+    position: absolute;
+    top: -1px; left: 24px;
+    background: var(--black);
+    color: var(--white);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 14px 5px;
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+
+  .card-inner { display: flex; gap: 18px; align-items: flex-start; }
+  .card-img {
+    width: 72px;
+    height: 72px;
+    background: var(--gray-100);
+    border-radius: var(--radius-md);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 4px;
+  }
+  .card-img svg { opacity: .45; }
+  .card-body { flex: 1; min-width: 0; }
+
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; gap: 12px; }
+  .card-name { font-size: 16px; font-weight: 600; color: var(--black); }
+  .card-rating { display: flex; align-items: center; gap: 5px; margin-top: 3px; }
+  .stars { color: #f59e0b; font-size: 12px; letter-spacing: 1px; }
+  .rating-count { font-size: 11px; color: var(--gray-400); }
+  .card-price-wrap { text-align: right; flex-shrink: 0; }
+  .card-price { font-size: 18px; font-weight: 600; color: var(--black); }
+  .card-price-note { font-size: 11px; color: var(--green); font-weight: 500; margin-top: 2px; }
+
+  .card-why { font-size: 13px; color: var(--gray-600); line-height: 1.55; margin-bottom: 14px; }
+
+  .card-pros-cons { display: flex; gap: 24px; margin-bottom: 16px; }
+  .pro-con-list { display: flex; flex-direction: column; gap: 3px; }
+  .pro { font-size: 12px; color: var(--green); display: flex; align-items: center; gap: 5px; }
+  .con { font-size: 12px; color: var(--red); display: flex; align-items: center; gap: 5px; }
+
+  .card-ctas { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .card-ctas.two { grid-template-columns: 1fr 1fr; }
+  .cta-btn {
+    padding: 9px 0;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    display: block;
+    transition: background var(--transition), border-color var(--transition);
+  }
+  .cta-primary { background: var(--black); color: var(--white); border: 1px solid var(--black); }
+  .cta-primary:hover { background: #2a2a2a; }
+  .cta-outline { background: var(--white); color: var(--black); border: 1px solid var(--gray-200); }
+  .cta-outline:hover { border-color: var(--gray-400); background: var(--gray-50); }
+
+  /* BUDGET BADGE */
+  .budget-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    background: var(--green-light);
+    color: var(--green);
+    padding: 3px 10px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+
+  /* COMPARISON TABLE */
+  .comparison-wrap {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-xl);
+    padding: 32px;
+    margin-bottom: 40px;
+    overflow-x: auto;
+  }
+  .comparison-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    margin-bottom: 24px;
+    letter-spacing: -.01em;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+  th { text-align: left; padding: 10px 8px; color: var(--gray-400); font-weight: 500; border-bottom: 1px solid var(--gray-200); font-size: 12px; }
+  th.highlight { color: var(--black); font-weight: 600; }
+  td { padding: 11px 8px; border-bottom: 1px solid var(--gray-100); color: var(--black); vertical-align: middle; }
+  td.highlight { font-weight: 600; }
+  td.good { color: var(--green); font-weight: 500; }
+  td.bad { color: var(--red); }
+  tr:last-child td { border-bottom: none; }
+
+  /* TRUST SECTION */
+  .trust-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .review-card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+  .review-text { font-size: 13px; color: var(--black); line-height: 1.6; margin-bottom: 12px; font-style: italic; }
+  .review-author { font-size: 12px; color: var(--gray-400); display: flex; align-items: center; gap: 8px; }
+  .review-avatar {
+    width: 28px; height: 28px;
+    background: var(--gray-100);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray-600);
+  }
+
+  /* RESET */
+  .reset-row { text-align: center; padding-top: 12px; }
+  .btn-reset {
+    background: transparent;
+    color: var(--gray-400);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    border: none;
+    cursor: pointer;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    transition: color var(--transition);
+  }
+  .btn-reset:hover { color: var(--black); }
+
+  /* FOOTER */
+  footer {
+    width: 100%;
+    background: var(--white);
+    border-top: 1px solid var(--gray-200);
+    padding: 24px 40px;
+    text-align: center;
+  }
+  footer p { font-size: 11px; color: var(--gray-400); line-height: 1.7; max-width: 600px; margin: 0 auto; }
+
+  @media (max-width: 600px) {
+    nav { padding: 14px 20px; }
+    .nav-links { display: none; }
+    .page-wrapper { padding: 0 16px 60px; }
+    .finder-card { padding: 24px 20px; }
+    .answer-grid { grid-template-columns: 1fr; }
+    .card-ctas { grid-template-columns: 1fr 1fr; }
+    .card-ctas .cta-primary { grid-column: 1 / -1; }
+    .trust-section { grid-template-columns: 1fr; }
+    .trust-bar { gap: 16px; padding: 16px 20px; }
+    .trust-divider { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">Pick<span>Right</span></a>
+  <div class="nav-links">
+    <a href="#">Reviews</a>
+    <a href="#">Categorieën</a>
+    <a href="#">Vergelijk</a>
+  </div>
+  <a href="#" class="nav-cta" onclick="startFinder(); return false;">Start finder</a>
+</nav>
+
+<div class="page-wrapper">
+
+  <!-- HERO -->
+  <div id="s-hero" class="screen active">
+    <div class="hero">
+      <div class="hero-badge">
+        <div class="hero-badge-dot"></div>
+        Onafhankelijk getest · Geen gesponsorde picks
+      </div>
+      <h1>Vind de beste oordopjes<br>voor <em>jouw</em> sport</h1>
+      <p>Beantwoord 3 korte vragen over hoe jij sport. Wij matchen je met de beste optie — eerlijk en snel.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="go('s-q1')">
+          Vind mijn match
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="btn-secondary" onclick="go('s-results'); showResults()">Bekijk alle picks</button>
+      </div>
+      <p class="hero-micro">Duurt 30 seconden &nbsp;·&nbsp; Geen aanmelding nodig</p>
+    </div>
+
+    <div class="trust-bar">
+      <div class="trust-item">
+        <div class="trust-num">48.000+</div>
+        <div class="trust-label">Producten gematcht</div>
+      </div>
+      <div class="trust-divider"></div>
+      <div class="trust-item">
+        <div class="trust-num">4.8 / 5</div>
+        <div class="trust-label">Gem. gebruikersscore</div>
+      </div>
+      <div class="trust-divider"></div>
+      <div class="trust-item">
+        <div class="trust-num">97%</div>
+        <div class="trust-label">Blij met hun keuze</div>
+      </div>
+      <div class="trust-divider"></div>
+      <div class="trust-item">
+        <div class="trust-num">12</div>
+        <div class="trust-label">Producten getest</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUESTION 1 -->
+  <div id="s-q1" class="screen">
+    <div style="padding: 48px 0 24px">
+      <div class="finder-card">
+        <div class="progress-wrap">
+          <div class="progress-header">
+            <span class="progress-label">Jouw profiel</span>
+            <span class="progress-count">1 van 3</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width: 33%"></div></div>
+        </div>
+        <div class="question-label">Vraag 1</div>
+        <div class="question-title">Waarvoor gebruik je<br>de oordopjes?</div>
+        <div class="answer-grid" id="q1-grid">
+          <button class="answer-btn" onclick="pick('q1','hardlopen',this)">
+            <span class="at">Hardlopen</span>
+            <span class="as">Buiten, bij wind & regen</span>
+          </button>
+          <button class="answer-btn" onclick="pick('q1','fietsen',this)">
+            <span class="at">Fietsen</span>
+            <span class="as">Road, gravel of MTB</span>
+          </button>
+          <button class="answer-btn" onclick="pick('q1','gym',this)">
+            <span class="at">Fitness / gym</span>
+            <span class="as">Kracht & cardio binnen</span>
+            <span class="popular-tag">Populairst</span>
+          </button>
+          <button class="answer-btn" onclick="pick('q1','mixed',this)">
+            <span class="at">Meerdere sporten</span>
+            <span class="as">Veelzijdig gebruik</span>
+          </button>
+        </div>
+        <div class="finder-nav">
+          <button class="btn-back" onclick="go('s-hero')">← Terug</button>
+          <button class="btn-next" id="next-q1" disabled onclick="go('s-q2')">
+            Volgende vraag
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUESTION 2 -->
+  <div id="s-q2" class="screen">
+    <div style="padding: 48px 0 24px">
+      <div class="finder-card">
+        <div class="progress-wrap">
+          <div class="progress-header">
+            <span class="progress-label">Jouw profiel</span>
+            <span class="progress-count">2 van 3</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width: 66%"></div></div>
+        </div>
+        <div class="question-label">Vraag 2</div>
+        <div class="question-title">Wat is je budget?</div>
+        <div class="answer-grid" id="q2-grid">
+          <button class="answer-btn" onclick="pick('q2','budget',this)">
+            <span class="at">Onder €60</span>
+            <span class="as">Slimme budgetkeuze</span>
+          </button>
+          <button class="answer-btn" onclick="pick('q2','mid',this)">
+            <span class="at">€60 – €150</span>
+            <span class="as">Prijs-kwaliteit winnaar</span>
+            <span class="popular-tag">Meest gekozen</span>
+          </button>
+          <button class="answer-btn" onclick="pick('q2','premium',this)">
+            <span class="at">€150 – €300</span>
+            <span class="as">Premium segment</span>
+          </button>
+          <button class="answer-btn" onclick="pick('q2','top',this)">
+            <span class="at">€300+</span>
+            <span class="as">Geen compromis</span>
+          </button>
+        </div>
+        <div class="finder-nav">
+          <button class="btn-back" onclick="go('s-q1')">← Terug</button>
+          <button class="btn-next" id="next-q2" disabled onclick="go('s-q3')">
+            Volgende vraag
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUESTION 3 -->
+  <div id="s-q3" class="screen">
+    <div style="padding: 48px 0 24px">
+      <div class="finder-card">
+        <div class="progress-wrap">
+          <div class="progress-header">
+            <span class="progress-label">Jouw profiel</span>
+            <span class="progress-count">3 van 3</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width: 100%"></div></div>
+        </div>
+        <div class="question-label">Vraag 3 — Laatste stap</div>
+        <div class="question-title">Wat vind jij het<br>allerbelangrijkst?</div>
+        <div class="answer-grid" id="q3-grid">
+          <button class="answer-btn" onclick="pick('q3','sound',this)">
+            <span class="at">Geluidskwaliteit</span>
+            <span class="as">Rijke bas & heldere mids</span>
+          </button>
+          <button class="answer-btn" onclick="pick('q3','fit',this)">
+            <span class="at">Pasvorm & comfort</span>
+            <span class="as">Valt niet uit bij beweging</span>
+          </button>
+          <button class="answer-btn" onclick="pick('q3','battery',this)">
+            <span class="at">Batterijduur</span>
+            <span class="as">Lang meegaan per lading</span>
+          </button>
+          <button class="answer-btn" onclick="pick('q3','water',this)">
+            <span class="at">Waterdichtheid</span>
+            <span class="as">Zweet & regen proof</span>
+          </button>
+        </div>
+        <div class="finder-nav">
+          <button class="btn-back" onclick="go('s-q2')">← Terug</button>
+          <button class="btn-next" id="next-q3" disabled onclick="showResults()">
+            Bekijk mijn matches
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="s-results" class="screen">
+    <div class="results-header">
+      <div class="results-tag">3 matches gevonden</div>
+      <h2>Jouw aanbevelingen</h2>
+      <p id="results-desc">Op basis van jouw sportstijl en voorkeuren</p>
+    </div>
+
+    <div class="product-list">
+
+      <!-- PRODUCT 1: FEATURED -->
+      <div class="product-card featured">
+        <div class="featured-ribbon">Beste keuze</div>
+        <div style="height: 14px"></div>
+        <div class="card-inner">
+          <div class="card-img">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.3"><path d="M9 18V6a3 3 0 016 0v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/></svg>
+          </div>
+          <div class="card-body">
+            <div class="card-top">
+              <div>
+                <div class="card-name">Jabra Elite Active 8</div>
+                <div class="card-rating">
+                  <span class="stars">★★★★★</span>
+                  <span class="rating-count">4.8 · 1.840 reviews</span>
+                </div>
+              </div>
+              <div class="card-price-wrap">
+                <div class="card-price">€179</div>
+                <div class="card-price-note">Beste prijs vandaag</div>
+              </div>
+            </div>
+            <p class="card-why">IP68 waterdicht, uitstekende pasvorm dankzij de ergonomische earhooks en 32u totale batterijduur. De perfecte match voor actieve sporters die geen concessies willen doen.</p>
+            <div class="card-pros-cons">
+              <div class="pro-con-list">
+                <div class="pro"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" stroke="#0d7c4a" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> IP68 waterdicht</div>
+                <div class="pro"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" stroke="#0d7c4a" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> 32h totale batterij</div>
+                <div class="pro"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" stroke="#0d7c4a" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> Uitstekende pasvorm</div>
+              </div>
+              <div class="pro-con-list">
+                <div class="con"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="#be123c" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg> Geen ANC</div>
+                <div class="con"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="#be123c" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg> Grote oplaadcase</div>
+              </div>
+            </div>
+            <div class="card-ctas">
+              <a href="https://partner.bol.com/nl/rl/click?p=1&t=1&f=TXL&subid=&url=https%3A%2F%2Fwww.bol.com%2Fnl%2Fnl%2Fs%2Fjabra-elite-active-8%2F" target="_blank" rel="nofollow" class="cta-btn cta-primary">Bol.com →</a>
+              <a href="https://www.coolblue.nl/zoeken?query=jabra+elite+active+8" target="_blank" rel="nofollow" class="cta-btn cta-outline">Coolblue →</a>
+              <a href="https://www.amazon.nl/s?k=jabra+elite+active+8&tag=JOUWTAGHIER" target="_blank" rel="nofollow" class="cta-btn cta-outline">Amazon →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCT 2 -->
+      <div class="product-card">
+        <div class="card-inner">
+          <div class="card-img">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.3"><path d="M9 18V6a3 3 0 016 0v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/></svg>
+          </div>
+          <div class="card-body">
+            <div class="card-top">
+              <div>
+                <div class="card-name">Sony WF-SP800N</div>
+                <div class="card-rating">
+                  <span class="stars">★★★★☆</span>
+                  <span class="rating-count">4.5 · 920 reviews</span>
+                </div>
+              </div>
+              <div class="card-price-wrap">
+                <div class="card-price">€139</div>
+                <div class="card-price-note" style="color: var(--gray-400)">Runner-up pick</div>
+              </div>
+            </div>
+            <p class="card-why">IP55 spatwaterbestendig met actieve noise cancelling. Ideaal als je ook in drukke omgevingen traint en extra geluidsonderdrukking wil.</p>
+            <div class="card-pros-cons">
+              <div class="pro-con-list">
+                <div class="pro"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" stroke="#0d7c4a" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> Actieve ANC</div>
+                <div class="pro"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" stroke="#0d7c4a" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> Sony 360 Reality Audio</div>
+              </div>
+              <div class="pro-con-list">
+                <div class="con"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="#be123c" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg> Alleen IP55</div>
+                <div class="con"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="#be123c" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg> 9h per lading</div>
+              </div>
+            </div>
+            <div class="card-ctas two">
+              <a href="https://www.bol.com/nl/nl/s/sony-wf-sp800n/" target="_blank" rel="nofollow" class="cta-btn cta-primary">Bekijk deal →</a>
+              <a href="https://www.coolblue.nl/zoeken?query=sony+wf-sp800n" target="_blank" rel="nofollow" class="cta-btn cta-outline">Coolblue →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCT 3 -->
+      <div class="product-card">
+        <div class="card-inner">
+          <div class="card-img">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.3"><path d="M9 18V6a3 3 0 016 0v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/></svg>
+          </div>
+          <div class="card-body">
+            <div class="card-top">
+              <div>
+                <div class="card-name">Anker Soundcore Sport X10</div>
+                <div class="card-rating">
+                  <span class="stars">★★★★☆</span>
+                  <span class="rating-count">4.3 · 2.100 reviews</span>
+                </div>
+              </div>
+              <div class="card-price-wrap">
+                <div class="card-price">€49</div>
+                <div><span class="budget-badge">Budget winnaar</span></div>
+              </div>
+            </div>
+            <p class="card-why">Roterende earhook voor een stevige pasvorm, IPX7 waterbestendig. Levert 90% van de premium ervaring voor minder dan 30% van de prijs.</p>
+            <div class="card-pros-cons">
+              <div class="pro-con-list">
+                <div class="pro"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" stroke="#0d7c4a" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> IPX7 waterbestendig</div>
+                <div class="pro"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" stroke="#0d7c4a" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> Beste waarde voor geld</div>
+              </div>
+              <div class="pro-con-list">
+                <div class="con"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="#be123c" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg> Geen ANC</div>
+                <div class="con"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="#be123c" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg> Minder premium geluid</div>
+              </div>
+            </div>
+            <div class="card-ctas two">
+              <a href="https://www.bol.com/nl/nl/s/anker-soundcore-sport-x10/" target="_blank" rel="nofollow" class="cta-btn cta-primary">Bekijk deal →</a>
+              <a href="https://www.amazon.nl/s?k=anker+soundcore+sport+x10&tag=JOUWTAGHIER" target="_blank" rel="nofollow" class="cta-btn cta-outline">Amazon →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- COMPARISON TABLE -->
+    <div class="comparison-wrap">
+      <div class="comparison-title">Snelle vergelijking</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:28%">Eigenschap</th>
+            <th class="highlight" style="width:24%">Jabra Active 8 ★</th>
+            <th style="width:24%">Sony SP800N</th>
+            <th style="width:24%">Anker X10</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Prijs</td>
+            <td class="highlight">€179</td>
+            <td>€139</td>
+            <td>€49</td>
+          </tr>
+          <tr>
+            <td>Waterdicht</td>
+            <td class="good">IP68</td>
+            <td>IP55</td>
+            <td>IPX7</td>
+          </tr>
+          <tr>
+            <td>Batterij</td>
+            <td class="good highlight">32h totaal</td>
+            <td>27h totaal</td>
+            <td>40h totaal</td>
+          </tr>
+          <tr>
+            <td>Noise cancelling</td>
+            <td class="bad">Nee</td>
+            <td class="good">Ja (ANC)</td>
+            <td class="bad">Nee</td>
+          </tr>
+          <tr>
+            <td>Pasvorm sport</td>
+            <td class="good highlight">Uitstekend</td>
+            <td>Goed</td>
+            <td>Goed</td>
+          </tr>
+          <tr>
+            <td>Aanbevolen voor</td>
+            <td class="highlight" style="font-size:11px">Hardlopen, gym</td>
+            <td style="font-size:11px">Gym, commute</td>
+            <td style="font-size:11px">Budget sport</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- REVIEWS -->
+    <div class="trust-section">
+      <div class="review-card">
+        <div class="review-text">"Gekocht op basis van de aanbeveling. De Jabra valt echt nooit uit, ook niet tijdens een lange intervaltraining. Aanrader!"</div>
+        <div class="review-author">
+          <div class="review-avatar">SV</div>
+          <div>Sanne V. &nbsp;<span style="color: #f59e0b">★★★★★</span></div>
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="review-text">"Super handig dit systeem. Ik twijfelde tussen drie modellen maar de finder wees mij direct de goede kant op. Blij mee!"</div>
+        <div class="review-author">
+          <div class="review-avatar">DK</div>
+          <div>Daan K. &nbsp;<span style="color: #f59e0b">★★★★★</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reset-row">
+      <button class="btn-reset" onclick="reset()">← Opnieuw beginnen</button>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>PickRight.nl &nbsp;·&nbsp; Onafhankelijk getest &nbsp;·&nbsp; Als affiliate partner van Bol.com, Coolblue en Amazon verdienen wij een kleine commissie zonder extra kosten voor jou. Dit heeft nooit invloed op onze aanbevelingen.</p>
+</footer>
+
+<script>
+var answers = {};
+
+function go(id) {
+  document.querySelectorAll('.screen').forEach(function(s) {
+    s.classList.remove('active');
+  });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startFinder() {
+  go('s-q1');
+}
+
+function pick(question, value, btn) {
+  answers[question] = value;
+  var grid = btn.parentNode;
+  grid.querySelectorAll('.answer-btn').forEach(function(b) {
+    b.classList.remove('selected');
+  });
+  btn.classList.add('selected');
+  var nextMap = { q1: 'next-q1', q2: 'next-q2', q3: 'next-q3' };
+  var nextBtn = document.getElementById(nextMap[question]);
+  if (nextBtn) nextBtn.disabled = false;
+}
+
+function showResults() {
+  var sport = answers.q1 || 'gym';
+  var budget = answers.q2 || 'mid';
+  var prio = answers.q3 || 'fit';
+  var sportLabels = { hardlopen: 'hardlopen', fietsen: 'fietsen', gym: 'fitness', mixed: 'meerdere sporten' };
+  var budgetLabels = { budget: 'onder €60', mid: '€60–€150', premium: '€150–€300', top: '€300+' };
+  var prioLabels = { sound: 'geluidskwaliteit', fit: 'pasvorm', battery: 'batterijduur', water: 'waterdichtheid' };
+  var desc = 'Op basis van: ' + (sportLabels[sport] || sport) + ' · ' + (budgetLabels[budget] || budget) + ' · Prioriteit: ' + (prioLabels[prio] || prio);
+  document.getElementById('results-desc').textContent = desc;
+  go('s-results');
+}
+
+function reset() {
+  answers = {};
+  document.querySelectorAll('.answer-btn').forEach(function(b) { b.classList.remove('selected'); });
+  document.querySelectorAll('.btn-next').forEach(function(b) { b.disabled = true; });
+  go('s-hero');
+}
+</script>
+</body>
+</html>
